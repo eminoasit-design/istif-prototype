@@ -1,7 +1,7 @@
 {
   "name": "İstif",
   "short_name": "İstif",
-  "description": "Kişisel içerik arşivi",
+  "description": "Kişisel içerik arşivi ve ChatGPT analiz aktarımı",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
