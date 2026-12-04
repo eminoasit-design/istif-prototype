@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#11151c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="İstif">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>İstif</title>
+<style>
+:root{color-scheme:dark;--bg:#11151c;--panel:#1c2430;--line:#344052;--text:#f3f6fb;--muted:#aab5c4;--accent:#d7e3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,sans-serif;padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto;padding:18px 16px}.top,.row,.actions,.tabs{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:900;letter-spacing:.18em}.muted,small{color:var(--muted)}h1{font-size:26px;margin:0 0 8px}h2{font-size:19px;margin:10px 0}
+.panel,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}.hero{padding:20px;background:linear-gradient(145deg,#283448,#1b2430)}
+.stats{display:flex;gap:9px;margin-top:16px}.stat{flex:1;background:#131a24;padding:11px;border-radius:12px}.stat b{display:block;font-size:22px}
+input,textarea,select,button{font:inherit}input,textarea,select{width:100%;background:#121923;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:13px;margin:5px 0}textarea{min-height:85px}
+button{border:1px solid var(--line);background:#293445;color:var(--text);border-radius:11px;padding:11px 14px}button.primary{background:var(--accent);color:#182131;border:0;font-weight:750}
+.search{display:flex;gap:8px}.search input{flex:1}.tabs{position:fixed;bottom:0;left:0;right:0;background:#141a23f5;border-top:1px solid var(--line);padding:8px 7px calc(8px + env(safe-area-inset-bottom));z-index:3}.tabs button{flex:1;background:transparent;border:0;color:var(--muted);font-size:12px;padding:8px 2px}.tabs button.active{color:var(--accent)}
+.view{display:none}.view.active{display:block}.card h3{margin:0 0 7px;font-size:16px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted)}.tags{font-size:12px;color:#c7d7f8;margin-top:8px}.cardactions{display:flex;gap:6px}.empty{text-align:center;padding:30px 14px;color:var(--muted);border:1px dashed var(--line);border-radius:15px;margin-top:12px}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;z-index:5}.modal.open{display:flex}.sheet{width:100%;max-width:720px;margin:auto;background:var(--panel);border-radius:20px 20px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));max-height:94dvh;overflow:auto}.label{display:block;color:var(--muted);font-size:13px;margin-top:8px}.actions{margin-top:12px}.actions button{flex:1}.hidden{display:none!important}.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#e2ebff;color:#172033;border-radius:10px;padding:10px 15px;display:none;z-index:9;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="brand">İSTİF</div><div class="muted">KİŞİSEL İÇERİK ARŞİVİ · 0.1</div></div><button id="goSettings">⚙</button></header>
+<section id="home" class="view active">
+<div class="panel hero"><h1>Her şey, tek yerde.</h1><div class="muted">Bağlantıyı sakla. Bilgiyi düzenle. İstediğinde bul.</div><div class="stats"><div class="stat"><b id="total">0</b><small>Kayıt</small></div><div class="stat"><b id="catTotal">0</b><small>Koleksiyon</small></div><div class="stat"><b id="favTotal">0</b><small>Favori</small></div></div></div>
+<div class="search"><input id="search" placeholder="Başlık, not, etiket veya bağlantı ara"><button id="clearSearch">✕</button></div>
+<div id="filters" class="row" style="overflow:auto;justify-content:flex-start"></div><div class="row"><h2>Son kaydedilenler</h2><small id="resultCount"></small></div><div id="items"></div>
+</section>
+<section id="collections" class="view"><div class="row"><h2>Koleksiyonlar</h2><button id="addCategory">＋ Yeni</button></div><div id="categoryList"></div></section>
+<section id="favorites" class="view"><h2>Favoriler</h2><div id="favoriteList"></div></section>
+<section id="settings" class="view"><h2>Veri ve ayarlar</h2><div class="panel"><b>Yerel depolama · Medya indirilmez</b><p class="muted">İstif videoları telefonuna indirmez. Bağlantı, başlık, kaynak, kategori, etiket ve notları bu cihazın tarayıcı alanında saklar. Orijinal içerik kendi platformunda açılır. Tarayıcı verilerini silersen kayıtların kaybolabilir; düzenli yedek al.</p></div><div class="panel"><b>Yedekleme</b><p class="muted">Kayıtlarını JSON dosyası olarak dışa aktarabilir veya geri yükleyebilirsin.</p><div class="actions"><button class="primary" id="exportData">Yedeği indir</button><button id="importData">Yedek yükle</button></div><input id="backupFile" type="file" accept=".json,application/json" class="hidden"></div><div class="panel"><b>Prototip 0.1</b><p class="muted">AI analizi, otomatik sosyal medya içe aktarma ve bulut eşitleme henüz yoktur. Orijinal medya indirilmez.</p></div><div class="panel"><button id="deleteAll">Tüm kayıtları sil</button></div></section>
+</main>
+<button id="addRecord" class="primary" style="position:fixed;right:18px;bottom:92px;border-radius:28px;padding:14px 18px;z-index:2">＋ Kaydet</button>
+<nav class="tabs"><button class="active" data-tab="home">⌂<br>Ana sayfa</button><button data-tab="collections">▦<br>Koleksiyon</button><button data-tab="favorites">☆<br>Favoriler</button><button data-tab="settings">⚙<br>Ayarlar</button></nav>
+<div id="modal" class="modal"><div class="sheet"><div class="row"><h2 id="modalTitle">Yeni içerik kaydet</h2><button id="closeModal">✕</button></div>
+<form id="recordForm"><input id="recordId" type="hidden"><label class="label">İçerik bağlantısı</label><input id="url" type="url" placeholder="https://…"><label class="label">Başlık *</label><input id="title" required maxlength="180" placeholder="Bu içerik ne hakkında?"><label class="label">Kaynak</label><select id="source"><option>Otomatik</option><option>Instagram</option><option>YouTube</option><option>TikTok</option><option>X</option><option>Threads</option><option>Web</option><option>Diğer</option></select><label class="label">Kategori</label><select id="category"></select><label class="label">Etiketler (virgülle ayır)</label><input id="tags" placeholder="karavan, tasarım, fikir"><label class="label">Notlar</label><textarea id="notes" placeholder="Bu içeriği neden kaydettin?"></textarea><div class="actions"><button type="button" id="cancelModal">Vazgeç</button><button class="primary" type="submit">Kaydet</button></div></form></div></div>
+<div id="toast" class="toast"></div>
+<script>
+(function(){
+'use strict';
+var KEY='istif.records.v1',CATKEY='istif.categories.v1';
+var defaultCats=['Teknoloji','İş Fikirleri','Ürünler','Mekânlar','Tarifler','Seyahat','Tasarım','Eğitim','Karavan'];
+function read(k,fallback){try{var v=JSON.parse(localStorage.getItem(k));return v===null?fallback:v}catch(e){return fallback}}
+var records=read(KEY,[]),categories=read(CATKEY,defaultCats),activeFilter='Tümü',query='';
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function notify(msg){var t=el('toast');t.textContent=msg;t.style.display='block';setTimeout(function(){t.style.display='none'},2200)}
+function persist(){localStorage.setItem(KEY,JSON.stringify(records));localStorage.setItem(CATKEY,JSON.stringify(categories));render()}
+function detectSource(u){try{var h=new URL(u).hostname.replace(/^www\./,'');if(h.indexOf('instagram')>=0)return'Instagram';if(h.indexOf('youtube')>=0||h==='youtu.be')return'YouTube';if(h.indexOf('tiktok')>=0)return'TikTok';if(h==='x.com'||h==='twitter.com')return'X';if(h.indexOf('threads')>=0)return'Threads';return'Web'}catch(e){return'Diğer'}}
+function fillCategories(){el('category').innerHTML=categories.map(function(c){return '<option>'+esc(c)+'</option>'}).join('')}
+function card(x){return '<article class="card"><div class="row" style="align-items:flex-start"><div style="flex:1" data-open="'+esc(x.id)+'"><h3>'+esc(x.title)+'</h3><div class="meta">'+esc(x.source)+' · '+esc(x.category)+' · '+new Date(x.date).toLocaleDateString('tr-TR')+'</div>'+(x.tags.length?'<div class="tags">'+x.tags.map(function(t){return '#'+esc(t)}).join(' ')+'</div>':'')+(x.notes?'<p class="muted">'+esc(x.notes.slice(0,160))+'</p>':'')+'</div><div class="cardactions"><button data-star="'+esc(x.id)+'">'+(x.favorite?'★':'☆')+'</button><button data-edit="'+esc(x.id)+'">✎</button></div></div></article>'}
+function wire(root){root.querySelectorAll('[data-star]').forEach(function(b){b.onclick=function(){var x=records.find(function(r){return r.id===b.dataset.star});if(x){x.favorite=!x.favorite;persist()}}});root.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){editRecord(b.dataset.edit)}});root.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var x=records.find(function(r){return r.id===b.dataset.open});if(x&&x.url){window.open(x.url,'_blank','noopener')}else if(x&&x.notes){alert(x.notes)}}})}
+function render(){
+el('total').textContent=records.length;el('catTotal').textContent=categories.length;el('favTotal').textContent=records.filter(function(x){return x.favorite}).length;fillCategories();
+el('filters').innerHTML=['Tümü'].concat(categories).map(function(c){return '<button data-filter="'+esc(c)+'" style="white-space:nowrap">'+esc(c)+'</button>'}).join('');
+el('filters').querySelectorAll('[data-filter]').forEach(function(b){b.style.background=b.dataset.filter===activeFilter?'#d7e3ff':'#293445';b.style.color=b.dataset.filter===activeFilter?'#182131':'#f3f6fb';b.onclick=function(){activeFilter=b.dataset.filter;render()}});
+var found=records.filter(function(x){var hay=[x.title,x.url,x.notes,x.source,x.category,(x.tags||[]).join(' ')].join(' ').toLocaleLowerCase('tr');return(activeFilter==='Tümü'||x.category===activeFilter)&&hay.indexOf(query.toLocaleLowerCase('tr'))>=0}).sort(function(a,b){return b.date-a.date});
+el('resultCount').textContent=found.length+' kayıt';el('items').innerHTML=found.length?found.map(card).join(''):'<div class="empty">'+(records.length?'Sonuç bulunamadı.':'Henüz kayıt yok. İlk içeriğini eklemek için Kaydet düğmesine dokun.')+'</div>';wire(el('items'));
+el('categoryList').innerHTML=categories.map(function(c){return '<button data-category="'+esc(c)+'" class="card" style="width:100%;text-align:left">'+esc(c)+' · '+records.filter(function(x){return x.category===c}).length+' içerik</button>'}).join('');
+el('categoryList').querySelectorAll('[data-category]').forEach(function(b){b.onclick=function(){activeFilter=b.dataset.category;showTab('home')}});
+var fav=records.filter(function(x){return x.favorite}).sort(function(a,b){return b.date-a.date});el('favoriteList').innerHTML=fav.length?fav.map(card).join(''):'<div class="empty">Henüz favori yok.</div>';wire(el('favoriteList'));
+}
+function showTab(t){document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id===t)});document.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('active',b.dataset.tab===t)});el('addRecord').classList.toggle('hidden',t==='settings')}
+function openForm(){el('recordForm').reset();el('recordId').value='';el('modalTitle').textContent='Yeni içerik kaydet';fillCategories();el('modal').classList.add('open')}
+function editRecord(id){var x=records.find(function(r){return r.id===id});if(!x)return;openForm();el('recordId').value=x.id;el('url').value=x.url;el('title').value=x.title;el('source').value=x.source;el('category').value=x.category;el('tags').value=x.tags.join(', ');el('notes').value=x.notes;el('modalTitle').textContent='Kaydı düzenle'}
+el('addRecord').onclick=openForm;el('closeModal').onclick=el('cancelModal').onclick=function(){el('modal').classList.remove('open')};
+el('goSettings').onclick=function(){showTab('settings')};document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){showTab(b.dataset.tab)}});
+el('search').oninput=function(e){query=e.target.value;render()};el('clearSearch').onclick=function(){el('search').value='';query='';render()};
+el('addCategory').onclick=function(){var c=prompt('Yeni koleksiyon adı');if(c&&c.trim()&&!categories.some(function(x){return x.toLocaleLowerCase('tr')===c.trim().toLocaleLowerCase('tr')})){categories.push(c.trim());persist()}};
+el('recordForm').onsubmit=function(e){e.preventDefault();var id=el('recordId').value,u=el('url').value.trim(),old=records.find(function(x){return x.id===id});if(u&&records.some(function(x){return x.url===u&&x.id!==id})&&!confirm('Bu bağlantı zaten kayıtlı. Yine de ekleyelim mi?'))return;var item={id:id||(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())),url:u,title:el('title').value.trim(),source:el('source').value==='Otomatik'?detectSource(u):el('source').value,category:el('category').value,tags:el('tags').value.split(',').map(function(s){return s.trim()}).filter(Boolean),notes:el('notes').value.trim(),favorite:old?old.favorite:false,date:old?old.date:Date.now()};records=old?records.map(function(x){return x.id===id?item:x}):[item].concat(records);persist();el('modal').classList.remove('open');notify('İçerik kaydedildi')};
+el('exportData').onclick=function(){var blob=new Blob([JSON.stringify({app:'İstif',version:'0.1',categories:categories,records:records},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='istif-yedek.json';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)};
+el('importData').onclick=function(){el('backupFile').click()};el('backupFile').onchange=function(e){var f=e.target.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(){try{var d=JSON.parse(reader.result);if(!Array.isArray(d.records)||!Array.isArray(d.categories))throw Error('format');var map=new Map(records.map(function(x){return[x.id,x]}));d.records.forEach(function(x){map.set(x.id,x)});records=Array.from(map.values());categories=Array.from(new Set(categories.concat(d.categories)));persist();notify('Yedek içe aktarıldı')}catch(err){notify('Yedek dosyası okunamadı')}};reader.readAsText(f);e.target.value=''};
+el('deleteAll').onclick=function(){if(confirm('Bütün kayıtların silinsin mi?')){records=[];persist();notify('Kayıtlar silindi')}};
+render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(err){console.log('SW:',err)})}
+})();
+</script>
+</body></html>
