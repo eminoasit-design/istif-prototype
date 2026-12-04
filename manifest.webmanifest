@@ -1,0 +1,11 @@
+{
+  "name": "İstif",
+  "short_name": "İstif",
+  "description": "Kişisel içerik arşivi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11151c",
+  "theme_color": "#11151c",
+  "lang": "tr"
+}
